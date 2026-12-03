@@ -1,0 +1,323 @@
+{
+  "info": {
+    "_postman_id": "2a459b0e-d2f0-4a14-a3dc-90ddd71196a5",
+    "name": "TALAA - Three REST APIs",
+    "description": "Project 1. Three APIs from two providers. Requests use fixed Hebron coordinates for independent demos. In the app, coordinates come from a selected geocoding result. Inspect Params, response Headers, HTTP status and JSON body. The final request intentionally returns HTTP 400.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "57568237",
+    "_collection_link": "https://go.postman.co/collection/57568237-2a459b0e-d2f0-4a14-a3dc-90ddd71196a5?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "1 - Find a city (Geocoding)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Cities contain coordinates', () => { const data = pm.response.json(); pm.expect(data.results).to.be.an('array').that.is.not.empty; pm.expect(data.results[0].latitude).to.be.a('number'); pm.expect(data.results[0].longitude).to.be.a('number'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://geocoding-api.open-meteo.com/v1/search?name=Hebron&count=8&language=en&format=json",
+          "protocol": "https",
+          "host": [
+            "geocoding-api",
+            "open-meteo",
+            "com"
+          ],
+          "path": [
+            "v1",
+            "search"
+          ],
+          "query": [
+            {
+              "key": "name",
+              "value": "Hebron"
+            },
+            {
+              "key": "count",
+              "value": "8"
+            },
+            {
+              "key": "language",
+              "value": "en"
+            },
+            {
+              "key": "format",
+              "value": "json"
+            }
+          ]
+        },
+        "description": "Provider: Open-Meteo. Resource: matching locations. Base URL: https://geocoding-api.open-meteo.com. Path: /v1/search. Params: name, count, language, format. Select a result to obtain latitude, longitude and timezone."
+      },
+      "response": []
+    },
+    {
+      "name": "2 - Current weather and 3-day forecast",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('JSON representation', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "pm.test('Current conditions and 3 daily rows', () => { const data = pm.response.json(); pm.expect(data.current.temperature_2m).to.be.a('number'); pm.expect(data.daily.time).to.have.lengthOf(3); pm.expect(data.daily.temperature_2m_max).to.have.lengthOf(3); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://api.open-meteo.com/v1/forecast?latitude=31.52935&longitude=35.0938&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FHebron&forecast_days=3",
+          "protocol": "https",
+          "host": [
+            "api",
+            "open-meteo",
+            "com"
+          ],
+          "path": [
+            "v1",
+            "forecast"
+          ],
+          "query": [
+            {
+              "key": "latitude",
+              "value": "31.52935"
+            },
+            {
+              "key": "longitude",
+              "value": "35.0938"
+            },
+            {
+              "key": "current",
+              "value": "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m"
+            },
+            {
+              "key": "daily",
+              "value": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"
+            },
+            {
+              "key": "timezone",
+              "value": "Asia%2FHebron"
+            },
+            {
+              "key": "forecast_days",
+              "value": "3"
+            }
+          ]
+        },
+        "description": "Provider: Open-Meteo. Resource: weather forecast for coordinates. Path: /v1/forecast. Current fields describe current conditions; daily fields are date-indexed arrays. Rain probability is the daily maximum, not a specific-hour prediction."
+      },
+      "response": []
+    },
+    {
+      "name": "3 - Sunrise and sunset (second provider)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Application status OK and valid event times', () => { const data = pm.response.json(); pm.expect(data.status).to.eql('OK'); pm.expect(Number.isFinite(Date.parse(data.results.sunrise))).to.eql(true); pm.expect(Number.isFinite(Date.parse(data.results.sunset))).to.eql(true); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://api.sunrise-sunset.org/json?lat=31.52935&lng=35.0938&date=2026-12-03&formatted=0",
+          "protocol": "https",
+          "host": [
+            "api",
+            "sunrise-sunset",
+            "org"
+          ],
+          "path": [
+            "json"
+          ],
+          "query": [
+            {
+              "key": "lat",
+              "value": "31.52935"
+            },
+            {
+              "key": "lng",
+              "value": "35.0938"
+            },
+            {
+              "key": "date",
+              "value": "2026-12-03"
+            },
+            {
+              "key": "formatted",
+              "value": "0"
+            }
+          ]
+        },
+        "description": "Provider: Sunrise-Sunset.org. Path: /json (supported API v1). Example date: assignment due date. The app calculates the current city's local date dynamically. formatted=0 requests ISO 8601 UTC timestamps. The app converts to the city's timezone. Check both HTTP 200 and body.status=OK."
+      },
+      "response": []
+    },
+    {
+      "name": "4 - Empty search result (not a server error)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Valid request with no matches', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().results || []).to.have.lengthOf(0); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://geocoding-api.open-meteo.com/v1/search?name=zzzxxyyqqqnonexistent&count=5&format=json",
+          "protocol": "https",
+          "host": [
+            "geocoding-api",
+            "open-meteo",
+            "com"
+          ],
+          "path": [
+            "v1",
+            "search"
+          ],
+          "query": [
+            {
+              "key": "name",
+              "value": "zzzxxyyqqqnonexistent"
+            },
+            {
+              "key": "count",
+              "value": "5"
+            },
+            {
+              "key": "format",
+              "value": "json"
+            }
+          ]
+        },
+        "description": "A valid search with no matching city can return HTTP 200 without a results array. The app displays a no-results message."
+      },
+      "response": []
+    },
+    {
+      "name": "5 - Intentional HTTP 400 (invalid latitude)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('Error explains invalid request', () => { const data = pm.response.json(); pm.expect(data.error).to.eql(true); pm.expect(data.reason).to.be.a('string'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://api.open-meteo.com/v1/forecast?latitude=999&longitude=35.0938&current=temperature_2m",
+          "protocol": "https",
+          "host": [
+            "api",
+            "open-meteo",
+            "com"
+          ],
+          "path": [
+            "v1",
+            "forecast"
+          ],
+          "query": [
+            {
+              "key": "latitude",
+              "value": "999"
+            },
+            {
+              "key": "longitude",
+              "value": "35.0938"
+            },
+            {
+              "key": "current",
+              "value": "temperature_2m"
+            }
+          ]
+        },
+        "description": "Latitude must be between -90 and 90. This intentionally invalid GET demonstrates 400 Bad Request and a JSON error. fetch resolves on HTTP errors, so the app must check response.ok."
+      },
+      "response": []
+    },
+    {
+      "name": "6 - Same city search as Protobuf (another representation)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Protobuf representation', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/x-protobuf'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://geocoding-api.open-meteo.com/v1/search?name=Hebron&count=3&language=en&format=protobuf",
+          "protocol": "https",
+          "host": [
+            "geocoding-api",
+            "open-meteo",
+            "com"
+          ],
+          "path": [
+            "v1",
+            "search"
+          ],
+          "query": [
+            {
+              "key": "name",
+              "value": "Hebron"
+            },
+            {
+              "key": "count",
+              "value": "3"
+            },
+            {
+              "key": "language",
+              "value": "en"
+            },
+            {
+              "key": "format",
+              "value": "protobuf"
+            }
+          ]
+        },
+        "description": "Same city-search resource with another representation. Compare with request 1 (JSON). format=protobuf returns binary data and Content-Type application/x-protobuf. It is not human-readable JSON, and the app does not decode it. This request demonstrates that a provider can support multiple formats. XML support is not assumed."
+      },
+      "response": []
+    }
+  ]
+}
